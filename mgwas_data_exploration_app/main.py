@@ -117,6 +117,20 @@ def copy_app(workdir: str, config: dict) -> dict:
     return app_config
 
 
+def jaccard_distances(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """
+    Jaccard distances between the rows of two matrices that contain -1 (False), 0 (missing) and 1 (True):
+    the proportion of unequal values, ignoring positions where both values are missing.
+
+    Do not use scipy for this: since version 1.15, cdist(metric='jaccard') converts its input to boolean. This makes
+    -1 and 1 the same, so traits would be clustered by the pattern of missing values only.
+    """
+    a, b = np.asarray(a), np.asarray(b)
+    n_equal = sum((a == value).astype('float') @ (b == value).astype('float').T for value in (-1, 1))
+    n_known = a.shape[1] - (a == 0).astype('float') @ (b == 0).astype('float').T  # at least one value is not missing
+    return np.divide(n_known - n_equal, n_known, out=np.zeros_like(n_known), where=n_known > 0)
+
+
 def calculate_linkage_matrix_from_binary(
         summary_df: pd.DataFrame,
         traits_df: pd.DataFrame,
@@ -129,15 +143,18 @@ def calculate_linkage_matrix_from_binary(
     pre_distance = traits_df[summary_df.index].astype('float').T  # False -> 0; NAN -> NAN, True -> 1
     pre_distance = ((pre_distance.fillna(0.5) * 2) - 1).astype('int')
 
+    def calculate_distances(a, b):
+        return jaccard_distances(a, b) if distance_metric == 'jaccard' else cdist(a, b, metric=distance_metric)
+
     if symmetric:
         # make symmetric: correlated and anti-correlated traits should cluster together.
         # whether class=0 or class=1 is arbitrary. Calculate both possibilities, take minimum
-        d1 = cdist(pre_distance, pre_distance, metric=distance_metric)
-        d2 = cdist(pre_distance, 0 - pre_distance, metric=distance_metric)
+        d1 = calculate_distances(pre_distance, pre_distance)
+        d2 = calculate_distances(pre_distance, 0 - pre_distance)
         distance_matrix = np.minimum(d1, d2) * 2  # multiply by 2 to make maximal distance 1 again
         del d1, d2
     else:
-        distance_matrix = cdist(pre_distance, pre_distance, metric=distance_metric)
+        distance_matrix = calculate_distances(pre_distance, pre_distance)
 
     distance_matrix = pd.DataFrame(distance_matrix, columns=pre_distance.index, index=pre_distance.index)
 
