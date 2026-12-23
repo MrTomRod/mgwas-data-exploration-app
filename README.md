@@ -58,11 +58,12 @@ The app expects the following folder structure:
 
 ### Input arguments
 
-- `summary_df`: A table with the results of the mGWAS analysis. Rows: traits; columns: genes. (Separator: tab)
-- `traits_df`: A table with the metadata of the traits. Rows: traits; columns: metadata. (Separator: tab)
+- `summary_df`: A table with the results of the mGWAS analysis. Rows: traits; columns: scores (e.g. `best_fisher_q`) and metadata. (Separator: tab)
+- `traits_df`: A table with the values of the traits (binary or numeric). Rows: isolates; columns: traits. (Separator: tab)
 - `workdir`: Folder where the mGWAS output must be located, exepect to find a folder 'traits' with subfolders for each trait.
 - `is_numeric`: Whether the data is numeric or binary.
 - `app_config`: A JSON file that overwrites the default app config. See the default [config.json](mgwas_data_exploration_app/templates/config.json). (Optional)
+- `symmetric`: Whether correlated and anti-correlated traits should cluster together. (Default: True)
 - `distance_metric`: The distance metric for the clustering of binary data. See the [scipy documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.cdist.html).
   (Binary data only; default: jaccard)
 - `linkage_method`: The linkage method for the clustering. One of [single, complete, average, weighted, ward, centroid, median]. (Default: ward)
@@ -70,7 +71,7 @@ The app expects the following folder structure:
 - `corr_scale`: Whether to scale numeric data before clustering. (Numeric data only; default: True)
 - `corr_method`: The correlation method for numeric data. One of [pearson, kendall, spearman]. (Numeric data only; default: pearson)
 - `dendrogram_x_scale`: The x-axis scale for the dendrogram. One of [linear, squareroot, log, symlog, logit]. (Default: linear)
-- `scores_x_scale`: The x-axis scale for the scores plot. One of [linear, manhattan]. (Default: linear)
+- `scores_x_scale`: The x-axis scale for the scores plot. One of [linear, manhattan]. (Default: manhattan)
 
 ### Usage
 
@@ -90,14 +91,15 @@ mgwas_app(
     traits_df="traits.tsv",  # or a pandas.DataFrame
     workdir="out",
     is_numeric=False,
-    app_config="app_config.json",  # or dict
+    app_config="app_config.json",  # or dict (optional)
+    symmetric=True,
     distance_metric="jaccard",
     linkage_method="ward",
     optimal_ordering=True,
     corr_scale=True,
     corr_method="pearson",
     dendrogram_x_scale="linear",
-    scores_x_scale="linear",
+    scores_x_scale="manhattan",
 )
 ```
 
@@ -111,18 +113,18 @@ mgwas_app(
 
 ```shell
 mgwas-data-exploration-app \
-    --summary summary.tsv \
-    --traits traits.tsv \
+    --summary_df summary.tsv \
+    --traits_df traits.tsv \
     --workdir out \
-    --is-numeric False \
-    --app-config None \
-    --distance-metric jaccard \
-    --linkage-method ward \
-    --optimal-ordering True \
-    --corr-scale True \
-    --corr-method pearson \
-    --dendrogram-x-scale linear \
-    --scores-x-scale linear
+    --is_numeric False \
+    --symmetric True \
+    --distance_metric jaccard \
+    --linkage_method ward \
+    --optimal_ordering True \
+    --corr_scale True \
+    --corr_method pearson \
+    --dendrogram_x_scale linear \
+    --scores_x_scale manhattan
 ```
 
 </details>
@@ -142,6 +144,6 @@ publications.
 Run the tests:
 
 ```shell
-python -m unittest tests.test_dendrogram tests.test_distances
+python -m unittest
 node --test tests/test_tree.js
 ```

@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "mgwas-data-exploration-app"
-version = "0.2.0"
+version = "0.2.1"
 description = "Data exploration app for large phenotypic datasets analyzed using mGWAS, originally developed for Scoary2"
 authors = ["MrTomRod <roder.thomas@gmail.com>"]
 readme = "README.md"

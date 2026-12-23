@@ -49,7 +49,9 @@ const main = async () => {
     const isLog = treeData ? treeData.scores_x_scale === 'manhattan' : Boolean(config.legend_info)
     const allScores = traits.flatMap(t => t.scores).filter(x => !Number.isNaN(x))
     const minPositive = allScores.reduce((a, b) => b > 0 && b < a ? b : a, 1)
-    const transform = isLog ? (x) => -Math.log10(Math.max(x, minPositive)) : (x) => x
+    // zeros are very small values that were rounded: place them beyond all others (see replace_zeros in plotting.py)
+    const zero = Math.max(Math.min(minPositive / 10, 1e-16), Number.MIN_VALUE)
+    const transform = isLog ? (x) => -Math.log10(x > 0 ? x : zero) : (x) => x
     const axisMax = allScores.reduce((a, x) => Math.max(a, transform(x)), isLog ? 1 : 0) || 1
 
     // --------------------------------------------------------------- tree

@@ -120,6 +120,18 @@ def plot_scores_linear(
     add_clickable_patches(scores.index, fig, ax)
 
 
+def replace_zeros(scores: pd.DataFrame) -> pd.DataFrame:
+    """
+    Replace zeros, which have no logarithm, with a value that is smaller than all other scores.
+
+    Scores are never truly zero, but very small p-values are rounded to zero. (Fisher's test of a perfect association:
+    from about 1100 isolates.) The same rule is implemented in overview.js.
+    """
+    smallest = scores.where(scores > 0).min().min()  # nan if there are no positive scores
+    floor = 1e-16 if np.isnan(smallest) else min(smallest / 10, 1e-16)
+    return scores.mask(scores <= 0, max(floor, np.nextafter(0, 1)))  # may not become zero again
+
+
 def plot_scores_manhattan(
         scores: pd.DataFrame,
         fig: Figure,
@@ -128,6 +140,8 @@ def plot_scores_manhattan(
 ) -> [QuadMesh]:
     # determine y intervals: [0, 10, 20, ...]
     y = np.arange(start=5, stop=len(scores.index) * 10, step=10)
+
+    scores = replace_zeros(scores)
 
     ax.set_xlim(left=0)  # corresponds to q = 1; q-values cannot be greater than 1
 

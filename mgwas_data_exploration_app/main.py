@@ -22,7 +22,7 @@ def mgwas_app(
         traits_df: str | pd.DataFrame,
         workdir: str,
         is_numeric: bool,
-        app_config: str | dict = {},
+        app_config: str | dict | None = None,
         symmetric: bool = True,
         distance_metric: str = 'jaccard',
         linkage_method: str = 'ward',
@@ -61,6 +61,7 @@ def mgwas_app(
     if type(app_config) is str:
         with open(app_config) as f:
             app_config = json.load(f)
+    app_config = dict(app_config or {})  # do not modify the input
     app_config['legend_info'] = 'The plot is log<sub>10</sub>-scaled.' if scores_x_scale == 'manhattan' else ''
 
     if len(summary_df) == 0:
@@ -95,7 +96,7 @@ def mgwas_app(
 
 
 def copy_app(workdir: str, config: dict) -> dict:
-    if os.environ.get('MGWAS_LINK_ONLY', 'false').lower() in 'true':
+    if os.environ.get('MGWAS_LINK_ONLY', 'false').lower() in ('true', '1'):
         copy_fn = os.symlink
     else:
         copy_fn = shutil_copy
@@ -187,6 +188,12 @@ def calculate_linkage_matrix_from_numeric(
         pre_corr = pd.DataFrame(sklearn_scale(pre_corr), index=pre_corr.index, columns=pre_corr.columns)
 
     correlation_matrix = pre_corr.corr(method=corr_method)
+    if correlation_matrix.isna().values.any():
+        # undefined, e.g. because all values of a trait are identical: treat as uncorrelated
+        constant = pre_corr.columns[pre_corr.nunique() <= 1]
+        logger.warning(f'Some correlations are undefined and will be set to 0. Constant traits: {list(constant)}')
+        identity = pd.DataFrame(np.eye(len(correlation_matrix)), index=correlation_matrix.index, columns=correlation_matrix.columns)
+        correlation_matrix = correlation_matrix.fillna(identity)
     if symmetric:
         # make symmetric: correlated and anti-correlated traits should cluster together.
         correlation_matrix = correlation_matrix.abs()
