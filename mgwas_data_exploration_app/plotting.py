@@ -1,3 +1,4 @@
+import json
 import logging
 
 import matplotlib as mpl
@@ -19,6 +20,39 @@ from matplotlib.patches import Rectangle
 from .utils import RecursionLimit
 
 logger = logging.getLogger('mgwas_data_exploration_app.plotting')
+
+
+def linkage_to_newick(linkage_matrix: np.ndarray, labels: [str]) -> str:
+    """
+    Convert a scipy linkage matrix to a Newick tree. Branch lengths correspond to the distances in the matrix.
+
+    The leaves are in the same order as in the dendrogram plot, from top to bottom. (scipy draws from bottom to top.)
+    Not recursive, because the dendrograms of large datasets may be deeper than the recursion limit.
+
+    :param linkage_matrix: output of scipy.cluster.hierarchy.linkage
+    :param labels: names of the original observations
+    :return: Newick string
+    """
+    n = len(labels)
+    heights = [0.] * n + [float(height) for height in linkage_matrix[:, 2]]
+    pieces = []
+    # stack of finished strings and (node, height of parent)
+    stack = [(2 * n - 2, None)]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            pieces.append(item)
+            continue
+        node, parent_height = item
+        length = '' if parent_height is None else f':{parent_height - heights[node]:.6g}'
+        if node < n:
+            label = str(labels[node]).replace("'", "''")
+            pieces.append(f"'{label}'{length}")
+        else:
+            left, right = (int(child) for child in linkage_matrix[node - n, :2])
+            pieces.append('(')
+            stack.extend([f'){length}', (left, heights[node]), ',', (right, heights[node])])
+    return ''.join(pieces) + ';'
 
 
 def plot_dendrogram(
@@ -171,6 +205,14 @@ def final_plot(
         dendrogram_x_scale: str = 'linear',
         scores_x_scale: str = 'manhattan'
 ):
+    # save tree for the interactive overview
+    with open(f'{workdir}/overview_tree.json', 'w') as f:
+        json.dump({
+            'newick': linkage_to_newick(linkage_matrix, labels),
+            'dendrogram_x_scale': dendrogram_x_scale,
+            'scores_x_scale': scores_x_scale
+        }, f)
+
     # calculate plot proportions
     content_height = max(3., len(labels) / 6)  # height dependent on number of compounds
     whitespace_abs = 0.6  # absolute amount of whitespace

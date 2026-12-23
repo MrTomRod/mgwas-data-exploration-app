@@ -1,11 +1,11 @@
 {
   "colors": {
-    "g+t+": "#1f78b4",
-    "g+t-": "#a6cee3",
-    "g+t?": "#e0f4ff",
-    "g-t+": "#b2df8a",
-    "g-t-": "#33a02c",
-    "g-t?": "#edffdf"
+    "g+t+": "#d9571e",
+    "g+t-": "#1f6bc4",
+    "g+t?": "#868d97",
+    "g-t+": "#f6b48f",
+    "g-t-": "#a3c8f0",
+    "g-t?": "#d3d7dc"
   },
   "table-config": {
     "sanitize-genes": true,
@@ -37,32 +37,33 @@
     "leaf-nodes": {
       "g+": {
         "shape": "hexagon",
-        "fillColour": "#000000"
+        "fillColour": "#1b2027"
       },
       "g-": {
         "shape": "diamond",
-        "fillColour": "#e3e3e3"
+        "fillColour": "#e3e6ea"
       }
     },
     "color-scale": [
-      "yellow",
-      "red"
+      "#2370cd",
+      "#e4e4e4",
+      "#ec6a28"
     ],
     "metadata-bars": {
       "g+": {
-        "colour": "#000000",
+        "colour": "#1b2027",
         "label": "present"
       },
       "g-": {
-        "colour": "#e3e3e3",
+        "colour": "#e3e6ea",
         "label": "absent"
       },
       "t+": {
-        "colour": "red",
+        "colour": "#f47230",
         "label": "present"
       },
       "t-": {
-        "colour": "yellow",
+        "colour": "#84b9f3",
         "label": "absent"
       },
       "t?": {
@@ -93,7 +94,7 @@
       "color": "mediumpurple"
     },
     "best_fq*ep": {
-      "legend": "<i>fq+ep</i> score",
+      "legend": "<i>fq*ep</i> score",
       "marker-matplotlib": "*",
       "marker-html": "*",
       "color": "crimson"

@@ -12,6 +12,10 @@ from .plotting import final_plot
 
 logger = logging.getLogger('mgwas_data_exploration_app.main')
 
+APP_FILES = [
+    'common.js', 'common.css', 'tree.js', 'overview.js', 'overview.css', 'trait.js', 'trait.css', 'favicon.svg'
+]
+
 
 def mgwas_app(
         summary_df: str | pd.DataFrame,
@@ -100,7 +104,7 @@ def copy_app(workdir: str, config: dict) -> dict:
     for file in ['overview.html', 'trait.html']:
         copy_fn(src=f'{ROOT_DIR}/templates/{file}', dst=f'{workdir}/{file}')
     os.makedirs(f'{workdir}/app', exist_ok=True)
-    for file in ['trait.js', 'trait.css', 'overview.js', 'overview.css', 'favicon.svg']:
+    for file in APP_FILES:
         copy_fn(src=f'{ROOT_DIR}/templates/{file}', dst=f'{workdir}/app/{file}')
 
     # load base config

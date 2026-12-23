@@ -9,10 +9,21 @@ This is a simple, static HTML/JS data exploration that allows you to explore the
 
 ## Output
 
-The app produces two types of HTML files that can be opened in any browser:
+The app produces two HTML pages:
 
-- `overview.html`: A simple overview of all traits in the dataset.
-- `trait.html`: A more detailed view of a single trait.
+- `overview.html`: All traits in the dataset: dendrogram, scores and metadata. Search, filter and sort traits; click on a
+  branch of the dendrogram to select a cluster.
+- `trait.html`: A more detailed view of a single trait: phylogenetic tree, associated genes, coverage matrix and
+  distribution of the values.
+
+The pages load data, which browsers do not allow for files opened directly from disk. To view them locally, start a web
+server in the output folder and open <http://localhost:8000/overview.html>:
+
+```shell
+python3 -m http.server
+```
+
+There are no external dependencies: the pages work offline and will keep working.
 
 The usage of this app is described on the Scoary2 [wiki](https://github.com/MrTomRod/scoary-2/wiki/App).
 
@@ -116,15 +127,21 @@ mgwas-data-exploration-app \
 
 </details>
 
-# Credits
+## Development
 
-This project is built using the following libraries:
+The frontend is plain HTML, CSS and JavaScript without a build step, see [templates](mgwas_data_exploration_app/templates):
 
-- [PapaParse](https://www.papaparse.com/) for parsing the CSV files
-- [Bootstrap](https://getbootstrap.com/) for the layout
-- [SlimSelect](https://slimselectjs.com/) for the dropdowns
-- [DataTables](https://datatables.net/) and [jQuery](https://jquery.com/) for the tables
-- [Plotly](https://plotly.com/javascript/) for the plots
-- [Phylocanvas](https://phylocanvas.org/) for the phylogenetic trees
-- [Chroma.js](https://gka.github.io/chroma.js/) for the color scales
-- [Popper.js](https://popper.js.org/) for the tooltips
+- `tree.js`: Phylogenetic tree engine. Parses Newick, draws on canvas, exports SVG and PNG. Layouts (`tree-config.type` in
+  `config.json`): Hierarchical, Rectangular, Diagonal, Circular, Radial. Independent of the rest of the app.
+- `common.js`, `common.css`: Shared helpers and styles.
+- `overview.*`, `trait.*`: The two pages.
+
+`overview.html` reads the dendrogram from `overview_tree.json`. `overview_plot.svg` contains the same plot for use in
+publications.
+
+Run the tests:
+
+```shell
+python -m unittest tests.test_dendrogram tests.test_distances
+node --test tests/test_tree.js
+```

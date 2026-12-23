@@ -2,72 +2,78 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Traits overview (Scoary2)</title>
-    <link rel="icon" type="image/x-icon" href="app/favicon.svg">
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"
-            crossorigin="anonymous"></script>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
+    <link rel="icon" type="image/svg+xml" href="app/favicon.svg">
+    <link href="app/common.css" rel="stylesheet">
     <link href="app/overview.css" rel="stylesheet">
-
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.10.2/dist/umd/popper.min.js"
-            crossorigin="anonymous"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4"
-            crossorigin="anonymous"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/slim-select/1.27.1/slimselect.min.js"></script>
-
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/slim-select/1.27.1/slimselect.min.css" rel="stylesheet">
+    <script src="app/common.js"></script>
+    <script src="app/tree.js"></script>
+    <script src="app/overview.js" defer></script>
 </head>
-
 <body>
 
-<section style="height: 100vh">
-    <div id="grid">
-        <div class="left">
-            <h1>Traits dendrogram</h1>
-            <div id="svg-container" class="col"></div>
+<header class="topbar">
+    <img src="app/favicon.svg" alt="">
+    <h1>Traits overview</h1>
+    <span id="trait-count" class="muted" role="status"></span>
+    <span class="spacer"></span>
+    <a class="btn" id="download-summary" href="summary.tsv" download>summary.tsv</a>
+    <a class="btn" id="download-plot" href="overview_plot.svg" download hidden>Plot (SVG)</a>
+    <button class="btn icon" id="theme-button" title="Switch between light and dark" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+</header>
+
+<main>
+    <section class="card" id="list-card">
+        <div class="card-header" id="filters">
+            <input id="search" type="search" placeholder="Search traits and metadata  ( / )" aria-label="Search traits and metadata">
+            <label class="field">Order <select id="sort"></select></label>
+            <label class="field" id="threshold-field">Only
+                <select id="threshold-column" aria-label="Score to filter by"></select> ≤
+                <input id="threshold" type="number" min="0" step="any" placeholder="any" aria-label="Maximum score">
+            </label>
+            <label class="field">Show <select id="info-column"></select></label>
         </div>
-        <div class="right container">
-            <div>
-                <div id="trait-select">
-                    <select id="slim-select"></select>
-                    <div class="d-flex justify-content-evenly">
-                        <button id="copy-button" type="button" class="btn btn-primary">Copy selected traits</button>
-                        <button id="goto-button" type="button" class="btn btn-success">Scroll to trait</button>
-                        <button id="deselect-button" type="button" class="btn btn btn-warning">Deselect all</button>
-                    </div>
-                </div>
-
-                <div id="trait-info"></div>
-
-            </div>
-
-            <div class="d-flex flex-column align-items-center" title="Click here to learn more about these values!">
-
-                <div class="legend-title">
-                    <h3>Legend</h3>
-                    <a id="legend-link" href="#">
-                        <button type="button" class="btn btn-info">?</button>
-                    </a>
-                </div>
-
-                <p id="legend-info" style="display: none"></p>
-
-                <table id="legend"></table>
-
-            </div>
+        <div id="list-header">
+            <div id="tree-title"></div>
+            <div id="axis"></div>
+            <div id="name-title">Trait</div>
         </div>
-    </div>
+        <div id="list-body">
+            <div id="scroller" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Traits">
+                <div id="sizer">
+                    <div id="tree-layer"></div>
+                    <div id="rows"></div>
+                </div>
+            </div>
+            <canvas id="minimap" title="Best score of each trait. Click to scroll." aria-hidden="true"></canvas>
+        </div>
+    </section>
 
-</section>
+    <aside>
+        <section class="card" id="trait-info">
+            <p class="empty">Hover over a trait to see its details.</p>
+        </section>
+        <section class="card" id="selection">
+            <div class="card-header">
+                <h2>Selection</h2><span id="selection-count" class="muted"></span>
+                <span class="spacer"></span>
+                <button id="copy-button" class="btn small primary" type="button">Copy names</button>
+                <button id="deselect-button" class="btn small" type="button">Clear</button>
+            </div>
+            <div id="selection-list"></div>
+        </section>
+        <section class="card" id="legend-card">
+            <div class="card-header">
+                <h2>Legend</h2>
+                <span class="spacer"></span>
+                <a id="legend-link" href="#" hidden>What do these values mean?</a>
+            </div>
+            <div id="legend"></div>
+            <p id="legend-info" class="muted" hidden></p>
+        </section>
+    </aside>
+</main>
 
 </body>
-
-<script src="app/overview.js"></script>
-
 </html>
